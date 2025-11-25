@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoTredBot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================================================= */
+        /* CSS Styling: Enhanced Neon Glow & Aesthetics */
+        /* ================================================= */
+        :root {
+            --dark-bg: #0d0d1e;
+            --main-bg: #1a1a36;
+            --neon-blue: #00e0ff;
+            --neon-green: #39ff14;
+            --neon-red: #ff3131;
+            --neon-yellow: #faff00;
+            --neon-orange: #ff9900;
+            --font-main: 'Orbitron', sans-serif;
+            --font-mono: 'Roboto Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            background-color: var(--dark-bg);
+            color: #d0d0ff;
+            margin: 0;
+            padding: 20px 10px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 10px;
+        }
+        
+        .neon-text-blue { text-shadow: 0 0 5px var(--neon-blue), 0 0 15px var(--neon-blue); }
+
+        header h1 {
+            font-family: var(--font-main);
+            color: var(--neon-blue);
+            text-align: center;
+            text-shadow: 0 0 7px var(--neon-blue), 0 0 15px var(--neon-blue), 0 0 25px rgba(0, 224, 255, 0.5);
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 224, 255, 0.3);
+            margin-bottom: 20px;
+        }
+
+        /* Price and Change Display */
+        #price-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        #current-price {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #fff;
+            margin-right: 20px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+        #price-change {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+        .change-up { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); }
+        .change-down { color: var(--neon-red); text-shadow: 0 0 5px var(--neon-red); }
+
+        /* Section and Grid */
+        .section {
+            background-color: var(--main-bg);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 224, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 224, 255, 0.1);
+        }
+        h2 {
+            font-family: var(--font-main);
+            font-size: 1.4em;
+            color: var(--neon-blue);
+            border-bottom: 1px solid rgba(0, 224, 255, 0.3);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .data-box {
+            background-color: #2b2b4e;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #444;
+        }
+        
+        .data-box h3 {
+            font-family: var(--font-main);
+            margin: 0 0 10px 0;
+            font-size: 0.85em;
+            color: #a0a0ff;
+        }
+        .value {
+            font-size: 1.6em;
+            font-weight: bold;
+            display: block;
+        }
+
+        /* Neon Color Classes */
+        .UP, .BUY { color: var(--neon-green); text-shadow: 0 0 7px var(--neon-green), 0 0 15px rgba(57, 255, 20, 0.5); } 
+        .DOWN, .SELL { color: var(--neon-red); text-shadow: 0 0 7px var(--neon-red), 0 0 15px rgba(255, 49, 49, 0.5); } 
+        .HOLD, .SIDEWAYS, .N\/A { color: var(--neon-yellow); text-shadow: 0 0 7px var(--neon-yellow), 0 0 15px rgba(250, 255, 0, 0.5); }
+        .RISK_LOW { color: var(--neon-green); }
+        .RISK_MEDIUM { color: var(--neon-orange); }
+        .RISK_HIGH { color: var(--neon-red); }
+
+        /* Decision Box (Most Prominent) */
+        #decision-box {
+            background-color: #12122d;
+            padding: 30px;
+            text-align: center;
+            border: 3px solid var(--neon-blue);
+            box-shadow: 0 0 25px rgba(0, 224, 255, 0.7);
+        }
+        #final-action {
+            font-family: var(--font-main);
+            font-size: 4em;
+            margin: 10px 0;
+            text-transform: uppercase;
+        }
+        #decision-reason {
+            font-size: 1.1em;
+            font-style: italic;
+            color: #b0c4de;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+            border-top: 1px solid rgba(0, 224, 255, 0.2);
+            font-size: 0.9em;
+            color: #777;
+        }
+        .credit { color: var(--neon-blue); }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.8em; }
+            #current-price { font-size: 1.8em; }
+            #price-change { font-size: 1em; }
+            #final-action { font-size: 3em; }
+            .data-grid { grid-template-columns: 1fr; }
+            .container { padding: 5px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CryptoTredBot</h1>
+            <div id="price-display">
+                <div id="current-price" class="neon-text-blue">Loading Price...</div>
+                <div id="price-change"></div>
+            </div>
+        </header>
+        
+        <div class="section">
+            <h2>1. Technical Analysis & Market State (15-min Scope)</h2>
+            <div class="data-grid">
+                <div class="data-box">
+                    <h3>Last 30 Min Trend</h3>
+                    <span id="trend-30m" class="value HOLD">...</span>
+                </div>
+                <div class="data-box">
+                    <h3>Current RSI</h3>
+                    <span id="current-rsi" class="value HOLD">...</span>
+                </div>
+                <div class="data-box">
+                    <h3>Volatility (ATR)</h3>
+                    <span id="volatility" class="value HOLD">...</span>
+                </div>
+                <div class="data-box">
+                    <h3>Trade Volume Status</h3>
+                    <span id="volume-status" class="value HOLD">...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>2. Predictive Signals & Risk Assessment</h2>
+            <div class="data-grid">
+                <div class="data-box">
+                    <h3>Risk Level</h3>
+                    <span id="risk-level" class="value RISK_LOW">...</span>
+                </div>
+                <div class="data-box">
+                    <h3>Next 5 Minutes</h3>
+                    <span id="forecast-5m" class="value HOLD">...</span>
+                </div>
+                <div class="data-box">
+                    <h3>Next 15 Minutes</h3>
+                    <span id="forecast-15m" class="value HOLD">...</span>
+                </div>
+                <div class="data-box">
+                    <h3>24H Trend</h3>
+                    <span id="trend-24h" class="value HOLD">...</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="decision-box" class="section">
+            <h2>3. Trading Suggestion (Action)</h2>
+            <div id="final-action" class="value HOLD">Analyzing Data...</div>
+            <p id="decision-reason">Awaiting comprehensive analysis...</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>CryptoTredBot <span class="credit">Humayun Shariar Himu</span></p>
+    </footer>
+
+    <script>
+        /* ================================================= */
+        /* JavaScript Lgic: API Fetch & Enhanced Analysis */
+        /* ================================================= */
+
+        const BINANCE_KLINE_URL = 'https://api.binance.com/api/v3/klines';
+        const SYMBOL = 'BTCUSDT';
+        const DUMMY_PRICE = 48000;
+        let lastKnownPrice = 0; // To track price change
+
+        async function fetchKlines(interval, limit) {
+            const url = `${BINANCE_KLINE_URL}?symbol=${SYMBOL}&interval=${interval}&limit=${limit}`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                const data = await response.json();
+                
+                // Returns full kline data for OHLCV analysis
+                return data.map(kline => ({
+                    open: parseFloat(kline[1]),
+                    high: parseFloat(kline[2]),
+                    low: parseFloat(kline[3]),
+                    close: parseFloat(kline[4]),
+                    volume: parseFloat(kline[5])
+                }));
+            } catch (e) {
+                console.error("API Call Failed. Using dummy data.", e);
+                // Dummy data generation (More complex to include OHLCV)
+                const dummyCloses = Array.from({length: limit}, (_, i) => DUMMY_PRICE + Math.sin(i * 0.4) * 800 + (i * 15));
+                return dummyCloses.map(c => ({
+                    open: c * 0.999, high: c * 1.001, low: c * 0.998, close: c, volume: 1000 + Math.random() * 500
+                }));
+            }
+        }
+
+        // --- Core Technical Indicators ---
+        
+        function calculateRSI(closes, period = 14) {
+            if (closes.length < period) return null;
+            const prices = closes.map(k => k.close);
+            const changes = prices.map((price, i) => i === 0 ? 0 : price - prices[i - 1]).slice(1);
+            
+            let avgGain = changes.map(c => Math.max(0, c)).slice(0, period - 1).reduce((a, b) => a + b, 0) / period;
+            let avgLoss = changes.map(c => Math.max(0, -c)).slice(0, period - 1).reduce((a, b) => a + b, 0) / period;
+            
+            for (let i = period - 1; i < changes.length; i++) {
+                const gain = Math.max(0, changes[i]);
+                const loss = Math.max(0, -changes[i]);
+                avgGain = ((avgGain * (period - 1)) + gain) / period;
+                avgLoss = ((avgLoss * (period - 1)) + loss) / period;
+            }
+
+            if (avgLoss === 0) return 100;
+            const rs = avgGain / avgLoss;
+            return 100 - (100 / (1 + rs));
+        }
+
+        // True Range (TR) and Average True Range (ATR)
+        function calculateATR(klines, period = 14) {
+            if (klines.length < period) return null;
+            const trs = [];
+            for (let i = 0; i < klines.length; i++) {
+                const k = klines[i];
+                const prevClose = i > 0 ? klines[i - 1].close : k.close;
+                const tr = Math.max(k.high - k.low, Math.abs(k.high - prevClose), Math.abs(k.low - prevClose));
+                trs.push(tr);
+            }
+            
+            // Simple Moving Average for ATR
+            let atr = trs.slice(0, period).reduce((a, b) => a + b, 0) / period;
+            // Simplified Wilders smoothing for remaining periods
+            for (let i = period; i < trs.length; i++) {
+                atr = ((atr * (period - 1)) + trs[i]) / period;
+            }
+
+            return atr;
+        }
+
+        // Volume Analysis (Simple logic: compare last period volume to average)
+        function analyzeVolume(klines) {
+            const volumes = klines.map(k => k.volume);
+            const lastVolume = volumes[volumes.length - 1];
+            const avgVolume = volumes.slice(0, -1).reduce((a, b) => a + b, 0) / (volumes.length - 1);
+            const ratio = lastVolume / avgVolume;
+            
+            if (ratio > 1.5) return { status: "High Volume", trend: "UP" }; // High volume suggests strong move
+            if (ratio < 0.5) return { status: "Low Volume", trend: "DOWN" }; // Low volume suggests uncertainty
+            return { status: "Normal Volume", trend: "HOLD" };
+        }
+
+        // --- Main Analysis Function ---
+
+        async function analyzeMarket() {
+            // Fetching 15-min klines for analysis scope
+            const klines15m = await fetchKlines('15m', 50);
+            const klines1h = await fetchKlines('1h', 24);
+            
+            const closes15m = klines15m.map(k => k.close);
+            const lastClose = closes15m[closes15m.length - 1];
+            
+            // Indicators
+            const rsi = calculateRSI(klines15m.map(k => k.close));
+            const atr = calculateATR(klines15m);
+            const volumeData = analyzeVolume(klines15m);
+            
+            // 30 Min Trend (Using last 2 15m candles)
+            const ma30m = closes15m.slice(-2).reduce((a, b) => a + b, 0) / 2;
+            let trend30m = lastClose > ma30m ? "UP" : "DOWN";
+            if (Math.abs(lastClose - ma30m) < (lastClose * 0.001)) trend30m = "SIDEWAYS";
+            
+            // 24H Trend (Using last 24 1h candles)
+            const closes1h = klines1h.map(k => k.close);
+            const ma24h = closes1h.reduce((a, b) => a + b, 0) / closes1h.length;
+            const trend24h = lastClose > ma24h ? "UP" : "DOWN";
+
+            // Volatility Interpretation
+            const volatility = atr / lastClose * 100; // ATR as a percentage of price
+            let volatilityStatus = "Normal";
+            if (volatility > 0.5) volatilityStatus = "High Volatility";
+            if (volatility < 0.1) volatilityStatus = "Low Volatility";
+            
+            return {
+                price: lastClose,
+                rsi: rsi ? rsi.toFixed(2) : "N/A",
+                trend30m: trend30m,
+                trend24h: trend24h,
+                volatility: `${volatility.toFixed(3)}%`,
+                volatilityStatus: volatilityStatus,
+                volumeData: volumeData,
+            };
+        }
+
+        // --- Prediction & Decision Logic ---
+
+        function getPrediction(data) {
+            let forecast = "SIDEWAYS";
+            let confidence = "50%";
+            
+            if (data.trend30m === "UP" && data.rsi < 60 && data.volumeData.trend === "UP") {
+                forecast = "UP"; confidence = "80%";
+            } else if (data.trend30m === "DOWN" && data.rsi > 40 && data.volumeData.trend === "UP") {
+                forecast = "DOWN"; confidence = "75%";
+            } else if (data.volatilityStatus === "High Volatility" && data.trend30m === "SIDEWAYS") {
+                 forecast = "VOLATILE MOVE"; confidence = "60%";
+            }
+            
+            // Confidence decay for 15 minutes (simple logic)
+            const pred15m = {...{forecast, confidence}, confidence: Math.round(parseFloat(confidence) * 0.8) + '%'};
+            return { pred5m: {forecast, confidence}, pred15m };
+        }
+        
+        function getRiskLevel(data, prediction) {
+            const rsiValue = parseFloat(data.rsi);
+            let risk = "LOW";
+            
+            if (data.volatilityStatus === "High Volatility") risk = "MEDIUM";
+            if ((rsiValue > 75 || rsiValue < 25) && prediction.pred5m.forecast === data.trend30m) {
+                 risk = "HIGH"; // Extreme RSI *and* continuing trend (high risk of reversal)
+            }
+            if (prediction.pred5m.forecast === "VOLATILE MOVE") risk = "HIGH";
+            
+            return `RISK_${risk}`;
+        }
+
+        function getFinalDecision(data, prediction, riskLevel) {
+            let action = "HOLD";
+            let reason = `Risk: ${riskLevel.replace('RISK_', '')}. Conflicting short-term signals.`;
+
+            const isHighRisk = riskLevel === "RISK_HIGH";
+            const isConfident = parseFloat(prediction.pred5m.confidence) >= 70;
+
+            if (prediction.pred5m.forecast === "UP" && data.trend30m === "UP" && isConfident && !isHighRisk) {
+                action = "BUY";
+                reason = `STRONG BUY: Short-term trend (UP) confirmed by high-confidence forecast and healthy volume.`;
+            } else if (prediction.pred5m.forecast === "DOWN" && data.trend30m === "DOWN" && isConfident && !isHighRisk) {
+                action = "SELL";
+                reason = `STRONG SELL: Short-term trend (DOWN) confirmed by high-confidence forecast.`;
+            } else if (isHighRisk || prediction.pred5m.forecast === "SIDEWAYS") {
+                action = "HOLD";
+                reason = "CAUTION: High volatility/risk or neutral signals. Stay out of the market.";
+            } else if (data.trend24h !== data.trend30m) {
+                action = "HOLD";
+                reason = `Trend Conflict: Long-term (${data.trend24h}) vs. Short-term (${data.trend30m}). HOLD until clear breakout.`;
+            }
+            
+            return { action, reason };
+        }
+
+        // --- Main Update Loop ---
+
+        async function updateDashboard() {
+            const data = await analyzeMarket();
+            const predictions = getPrediction(data);
+            const riskLevel = getRiskLevel(data, predictions);
+            const finalDecision = getFinalDecision(data, predictions, riskLevel);
+
+            // Price Change Calculation
+            const currentPrice = parseFloat(data.price);
+            const priceDifference = currentPrice - lastKnownPrice;
+            const priceChangeElement = document.getElementById('price-change');
+
+            if (lastKnownPrice !== 0 && priceDifference !== 0) {
+                const isUp = priceDifference > 0;
+                priceChangeElement.textContent = `${isUp ? '▲' : '▼'} $${Math.abs(priceDifference).toFixed(2)}`;
+                priceChangeElement.className = isUp ? 'change-up' : 'change-down';
+            } else {
+                priceChangeElement.textContent = '--';
+                priceChangeElement.className = '';
+            }
+            lastKnownPrice = currentPrice;
+            
+            // DOM Update
+            document.getElementById('current-price').textContent = `$${data.price}`;
+
+            // Technical Analysis
+            document.getElementById('trend-30m').textContent = `${data.trend30m} (${data.volatilityStatus})`;
+            document.getElementById('trend-30m').className = `value ${data.trend30m}`;
+            
+            document.getElementById('current-rsi').textContent = data.rsi;
+            document.getElementById('current-rsi').className = `value ${data.trend30m}`;
+            
+            document.getElementById('volatility').textContent = data.volatility;
+            document.getElementById('volatility').className = `value ${data.volatilityStatus.includes('High') ? 'DOWN' : 'UP'}`;
+            
+            document.getElementById('volume-status').textContent = data.volumeData.status;
+            document.getElementById('volume-status').className = `value ${data.volumeData.trend}`;
+
+            // Predictions & Risk
+            document.getElementById('risk-level').textContent = riskLevel.replace('RISK_', '');
+            document.getElementById('risk-level').className = `value ${riskLevel}`;
+            
+            document.getElementById('forecast-5m').textContent = `${predictions.pred5m.forecast} (${predictions.pred5m.confidence})`;
+            document.getElementById('forecast-5m').className = `value ${predictions.pred5m.forecast.split(' ')[0]}`;
+            
+            document.getElementById('forecast-15m').textContent = `${predictions.pred15m.forecast} (${predictions.pred15m.confidence})`;
+            document.getElementById('forecast-15m').className = `value ${predictions.pred15m.forecast.split(' ')[0]}`;
+
+            document.getElementById('trend-24h').textContent = data.trend24h;
+            document.getElementById('trend-24h').className = `value ${data.trend24h}`;
+
+            // Final Decision
+            const actionElement = document.getElementById('final-action');
+            actionElement.textContent = finalDecision.action;
+            actionElement.className = `value ${finalDecision.action}`;
+            document.getElementById('decision-reason').textContent = finalDecision.reason;
+
+            console.log("Dashboard successfully updated.");
+        }
+
+        // Auto-refresh every 5 seconds
+        setInterval(updateDashboard, 5000);
+
+        // Initial load
+        updateDashboard();
+    </script>
+</body>
+</html>
